@@ -1,0 +1,144 @@
+<header role="banner" aria-label="Carpool App Smoke Test Header" class="smoke-test-header">
+  <h1>Carpool Mobile App Smoke Test</h1>
+  <p>Quick verification of core frontend functionality and API integration</p>
+</header>
+
+<main role="main" class="smoke-test-main" aria-live="polite" aria-atomic="true">
+  <section aria-labelledby="ui-tests-heading" class="test-section">
+    <h2 id="ui-tests-heading">UI Components</h2>
+    <button id="btn-test-button" type="button" aria-describedby="btn-desc">Test Button</button>
+    <p id="btn-desc" class="visually-hidden">Click to verify button responsiveness and event handling</p>
+    <div id="test-output" aria-live="polite" aria-atomic="true" class="test-output" role="status"></div>
+  </section>
+
+  <section aria-labelledby="api-tests-heading" class="test-section">
+    <h2 id="api-tests-heading">API Connectivity</h2>
+    <button id="btn-api-ping" type="button" aria-describedby="api-ping-desc">Ping Backend API</button>
+    <p id="api-ping-desc" class="visually-hidden">Click to send a test request to the backend API and display response status</p>
+    <pre id="api-response" class="api-response" aria-live="polite" aria-atomic="true" role="region" tabindex="0"></pre>
+  </section>
+
+  <section aria-labelledby="user-flow-tests-heading" class="test-section">
+    <h2 id="user-flow-tests-heading">Basic User Flows</h2>
+    <button id="btn-login-test" type="button" aria-describedby="login-test-desc">Simulate Login Flow</button>
+    <p id="login-test-desc" class="visually-hidden">Click to simulate a user login flow and verify UI updates</p>
+    <div id="login-status" class="login-status" aria-live="polite" aria-atomic="true" role="status"></div>
+  </section>
+</main>
+
+<footer role="contentinfo" class="smoke-test-footer">
+  <small>© 2024 Carpool Mobile App Development Team</small>
+</footer>
+
+<script>
+  // Utility to update status messages
+  function updateStatus(elementId, message) {
+    const el = document.getElementById(elementId);
+    if (el) {
+      el.textContent = message;
+    }
+  }
+
+  // UI Components Test
+  document.getElementById('btn-test-button').addEventListener('click', () => {
+    updateStatus('test-output', 'Button click event fired successfully.');
+  });
+
+  // API Connectivity Test
+  document.getElementById('btn-api-ping').addEventListener('click', async () => {
+    updateStatus('api-response', 'Pinging backend API...');
+    try {
+      const response = await fetch('/api/ping');
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      updateStatus('api-response', `API Response: ${JSON.stringify(data)}`);
+    } catch (error) {
+      updateStatus('api-response', `API Ping failed: ${error.message}`);
+    }
+  });
+
+  // Basic User Flow Test - Simulate Login
+  document.getElementById('btn-login-test').addEventListener('click', async () => {
+    updateStatus('login-status', 'Simulating login...');
+    try {
+      // Simulate login API call
+      const response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username: 'testuser', password: 'testpass' })
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const result = await response.json();
+      if (result.success) {
+        updateStatus('login-status', `Login successful. Welcome, ${result.username}!`);
+      } else {
+        updateStatus('login-status', 'Login failed: Invalid credentials.');
+      }
+    } catch (error) {
+      updateStatus('login-status', `Login simulation error: ${error.message}`);
+    }
+  });
+</script>
+
+<style>
+  .smoke-test-header,
+  .smoke-test-footer {
+    text-align: center;
+    padding: 1rem;
+    background-color: #004d40;
+    color: #e0f2f1;
+  }
+
+  .smoke-test-main {
+    max-width: 600px;
+    margin: 2rem auto;
+    padding: 1rem;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen,
+      Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+  }
+
+  .test-section {
+    margin-bottom: 2rem;
+    border: 1px solid #b2dfdb;
+    border-radius: 6px;
+    padding: 1rem;
+    background-color: #e0f2f1;
+  }
+
+  button {
+    background-color: #00796b;
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  button:hover,
+  button:focus {
+    background-color: #004d40;
+    outline: none;
+  }
+
+  .test-output,
+  .api-response,
+  .login-status {
+    margin-top: 1rem;
+    padding: 0.5rem;
+    background-color: #004d40;
+    color: #e0f2f1;
+    border-radius: 4px;
+    min-height: 2rem;
+    font-family: monospace;
+    white-space: pre-wrap;
+  }
+
+  .visually-hidden {
+    position: absolute !important;
+    height: 1px; width: 1px;
+    overflow: hidden;
+    clip: rect(1px, 1px, 1px, 1px);
+    white-space: nowrap;
+  }
+</style>
